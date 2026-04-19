@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>뽑기 기계</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-1: #f0f9ff;
+      --bg-2: #fff7ed;
+      --card: #ffffff;
+      --ink: #1e1b2d;
+      --muted: #5f6071;
+      --accent: #0f9b8e;
+      --accent-2: #ff9f1c;
+      --border: #e5e7f0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 20%, rgba(15,155,142,0.08), transparent 35%),
+                  radial-gradient(circle at 80% 10%, rgba(255,159,28,0.10), transparent 40%),
+                  linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      font-family: 'Noto Sans KR', 'Space Grotesk', sans-serif;
+      color: var(--ink);
+      display: flex;
+      justify-content: center;
+      padding: 28px 14px 42px;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 820px;
+      background: var(--card);
+      border-radius: 28px;
+      box-shadow: 0 16px 40px rgba(18, 23, 35, 0.12);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    header {
+      padding: 32px 30px 20px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(120deg, rgba(15,155,142,0.06), rgba(255,159,28,0.04));
+    }
+
+    .title {
+      font-family: 'Space Grotesk', 'Noto Sans KR', sans-serif;
+      font-size: clamp(26px, 3vw, 30px);
+      letter-spacing: -0.4px;
+      margin: 0;
+    }
+
+    .tag {
+      background: rgba(15,155,142,0.12);
+      color: var(--accent);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    main { padding: 26px 30px 30px; display: grid; gap: 24px; }
+
+    .input-card, .list-card, .result-card {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 18px 20px;
+      background: #fff;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+
+    .section-head h2 {
+      font-size: 18px;
+      margin: 0;
+      letter-spacing: -0.2px;
+    }
+
+    .muted { color: var(--muted); font-size: 14px; }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 15px;
+      transition: border-color 0.15s ease;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15,155,142,0.15);
+    }
+
+    button {
+      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 12px;
+      padding: 13px 16px;
+      transition: transform 0.05s ease, box-shadow 0.15s ease;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(15,155,142,0.28);
+    }
+
+    .btn-accent:active { transform: translateY(1px); }
+
+    .list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fbfbfd;
+    }
+
+    .item-name {
+      font-weight: 700;
+      font-size: 15px;
+      flex: 1;
+      word-break: break-all;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chip {
+      font-size: 13px;
+      background: rgba(30,27,45,0.06);
+      color: var(--muted);
+      padding: 6px 9px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .icon-btn {
+      padding: 9px 11px;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .icon-btn:hover { border-color: var(--accent); }
+
+    .danger { color: #d63c2c; }
+
+    .result-card {
+      text-align: center;
+      background: linear-gradient(135deg, rgba(15,155,142,0.08), rgba(255,159,28,0.10));
+    }
+
+    .result-title {
+      margin: 6px 0 4px;
+      font-size: 17px;
+      color: var(--accent);
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    .result-item {
+      font-size: clamp(26px, 4vw, 32px);
+      margin: 8px 0;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--ink);
+    }
+
+    .result-empty { color: var(--muted); margin: 0; font-size: 14px; }
+
+    .hint { font-size: 13px; color: var(--muted); margin: 4px 0 0; }
+
+    @media (max-width: 560px) {
+      header { flex-direction: column; align-items: flex-start; }
+      form { grid-template-columns: 1fr; }
+      .actions { width: 100%; justify-content: flex-end; }
+      .item { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div>
+        <p class="tag">간단 뽑기</p>
+        <h1 class="title">뽑기 기계</h1>
+      </div>
+      <div class="chip">추가 · 수정 · 삭제 후 바로 뽑기</div>
+    </header>
+
+    <main>
+      <section class="input-card">
+        <div class="section-head">
+          <h2>항목 추가</h2>
+          <p class="muted">Enter를 눌러도 추가돼요.</p>
+        </div>
+        <form id="add-form">
+          <input id="item-input" type="text" autocomplete="off" placeholder="예: 아이스 아메리카노, 1등 상품권…" />
+          <button type="submit" class="btn-accent">추가하기</button>
+        </form>
+        <p class="hint">기묘한 효과 없이 바로 추첨합니다.</p>
+      </section>
+
+      <section class="list-card">
+        <div class="section-head">
+          <h2>항목 목록</h2>
+          <p class="muted"><span id="count">0</span>개</p>
+        </div>
+        <ul id="item-list" class="list"></ul>
+        <p class="hint">각 항목의 수정 · 삭제 버튼으로 바로 편집하세요.</p>
+      </section>
+
+      <section class="result-card">
+        <div class="section-head" style="justify-content: center;">
+          <h2 style="margin:0;">바로 추첨</h2>
+        </div>
+        <button id="draw-btn" class="btn-accent" style="width:100%; margin-bottom:12px;">기본 뽑기</button>
+        <p id="result-title" class="result-title">아직 뽑지 않았어요</p>
+        <p id="result-item" class="result-item">-</p>
+        <p class="result-empty">항목을 추가한 뒤 뽑아주세요.</p>
+      </section>
+
+      <section class="input-card" style="border-style:dashed;">
+        <div class="section-head">
+          <h2>신박 뽑기 · 내가 만드는 시드</h2>
+          <p class="muted">2초 동안 아무 키나 두드려서 난수 만들기</p>
+        </div>
+        <div style="display:grid; gap:10px;">
+          <button id="seed-btn" class="btn-accent" style="width:100%;">키보드 두드리고 뽑기</button>
+          <p id="seed-status" class="hint" style="margin:0;">대기 중 · 시작하면 2초 동안 키 입력을 모아요.</p>
+        </div>
+      </section>
+
+      <section class="input-card" style="border-style:dashed;">
+        <div class="section-head">
+          <h2>신박 뽑기 · 마우스 흔들기</h2>
+          <p class="muted">2초 동안 커서를 움직여서 난수 만들기</p>
+        </div>
+        <div style="display:grid; gap:10px;">
+          <button id="mouse-btn" class="btn-accent" style="width:100%;">마우스 흔들고 뽑기</button>
+          <p id="mouse-status" class="hint" style="margin:0;">대기 중 · 움직임 궤적으로 시드를 만듭니다.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const items = ['커피 쿠폰', '쿠키 세트', '에코백', '스티커 팩'];
+    const listEl = document.getElementById('item-list');
+    const countEl = document.getElementById('count');
+    const inputEl = document.getElementById('item-input');
+    const formEl = document.getElementById('add-form');
+    const drawBtn = document.getElementById('draw-btn');
+    const seedBtn = document.getElementById('seed-btn');
+    const seedStatus = document.getElementById('seed-status');
+    const mouseBtn = document.getElementById('mouse-btn');
+    const mouseStatus = document.getElementById('mouse-status');
+    const resultTitle = document.getElementById('result-title');
+    const resultItem = document.getElementById('result-item');
+    const emptyMsg = document.querySelector('.result-empty');
+
+    function render() {
+      listEl.innerHTML = '';
+      items.forEach((name, index) => {
+        const li = document.createElement('li');
+        li.className = 'item';
+        li.dataset.index = index;
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'item-name';
+        nameSpan.textContent = name;
+
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'icon-btn';
+        editBtn.textContent = '수정';
+        editBtn.addEventListener('click', () => startEdit(index));
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'icon-btn danger';
+        deleteBtn.textContent = '삭제';
+        deleteBtn.addEventListener('click', () => remove(index));
+
+        actions.append(editBtn, deleteBtn);
+        li.append(nameSpan, actions);
+        listEl.append(li);
+      });
+
+      countEl.textContent = items.length;
+      drawBtn.disabled = items.length === 0;
+      if (items.length === 0) {
+        resultTitle.textContent = '아직 뽑지 않았어요';
+        resultItem.textContent = '-';
+        emptyMsg.textContent = '항목을 추가한 뒤 뽑아주세요.';
+      } else {
+        emptyMsg.textContent = '준비 완료! 지금 뽑아볼까요?';
+      }
+    }
+
+/*************  ✨ Windsurf Command ⭐  *************/
+/**
+ * Add an item to the list.
+ * @param {string} value - The value to add, trimmed to remove whitespace.
+ * If the value is empty after trimming, the function does nothing.
+ */
+/*******  a82153f6-1fff-41cf-a9ff-2286eab4a109  *******/
+    function addItem(value) {
+      const name = value.trim();
+      if (!name) return;
+      items.push(name);
+      render();
+    }
+
+    function remove(index) {
+      items.splice(index, 1);
+      render();
+    }
+
+    function startEdit(index) {
+      const current = items[index];
+      const newValue = prompt('새 이름을 입력하세요', current);
+      if (newValue === null) return;
+      const trimmed = newValue.trim();
+      if (!trimmed) return;
+      items[index] = trimmed;
+      render();
+    }
+
+    function draw() {
+      if (!items.length) return;
+      const winner = items[Math.floor(Math.random() * items.length)];
+      resultTitle.textContent = '당첨을 축하합니다!';
+      resultItem.textContent = winner;
+      emptyMsg.textContent = '다시 뽑으려면 버튼을 눌러주세요.';
+    }
+
+    function collectEntropy(duration = 2000) {
+      return new Promise((resolve) => {
+        const times = [];
+        const keys = [];
+        const start = performance.now();
+        const handler = (e) => {
+          times.push(performance.now());
+          keys.push(e.key);
+        };
+        window.addEventListener('keydown', handler);
+        setTimeout(() => {
+          window.removeEventListener('keydown', handler);
+          resolve({ times, keys, duration: performance.now() - start });
+        }, duration);
+      });
+    }
+
+    function seedFromEntropy({ times, keys, duration }) {
+      let seed = Date.now() + Math.floor(duration * 1000);
+      for (let i = 1; i < times.length; i += 1) {
+        seed += Math.abs(times[i] - times[i - 1]) * 1000;
+      }
+      for (const k of keys) {
+        seed += k.charCodeAt(0) || 0;
+      }
+      return seed >>> 0;
+    }
+
+    async function drawWithCustomSeed() {
+      if (!items.length) {
+        seedStatus.textContent = '항목을 먼저 추가해주세요.';
+        return;
+      }
+      seedStatus.textContent = '수집 중... 2초 동안 아무 키나 두드리세요!';
+      seedBtn.disabled = true;
+      drawBtn.disabled = true;
+      const entropy = await collectEntropy();
+      const seed = seedFromEntropy(entropy);
+      const winner = items[seed % items.length];
+      resultTitle.textContent = '내가 만든 시드로 당첨!';
+      resultItem.textContent = winner;
+      emptyMsg.textContent = '같은 방법으로 다시 뽑을 수 있어요.';
+      seedStatus.textContent = `키 입력 ${entropy.keys.length}회 · 소요 ${entropy.duration.toFixed(0)}ms · 시드 ${seed}`;
+      seedBtn.disabled = false;
+      drawBtn.disabled = items.length === 0;
+    }
+
+    function collectMouseEntropy(duration = 2000) {
+      return new Promise((resolve) => {
+        const moves = [];
+        const start = performance.now();
+        const handler = (e) => {
+          moves.push({ t: performance.now(), x: e.clientX, y: e.clientY });
+        };
+        window.addEventListener('mousemove', handler);
+        setTimeout(() => {
+          window.removeEventListener('mousemove', handler);
+          resolve({ moves, duration: performance.now() - start });
+        }, duration);
+      });
+    }
+
+    function seedFromMouse({ moves, duration }) {
+      let seed = Date.now() ^ Math.floor(duration * 9973);
+      for (let i = 1; i < moves.length; i += 1) {
+        const dt = moves[i].t - moves[i - 1].t;
+        const dx = moves[i].x - moves[i - 1].x;
+        const dy = moves[i].y - moves[i - 1].y;
+        seed ^= Math.abs(dx * 31 + dy * 17 + dt * 13) | 0;
+      }
+      return seed >>> 0;
+    }
+
+    async function drawWithMouseSeed() {
+      if (!items.length) {
+        mouseStatus.textContent = '항목을 먼저 추가해주세요.';
+        return;
+      }
+      mouseStatus.textContent = '수집 중... 2초 동안 커서를 움직여주세요!';
+      mouseBtn.disabled = true;
+      drawBtn.disabled = true;
+      const entropy = await collectMouseEntropy();
+      const seed = seedFromMouse(entropy);
+      const winner = items[seed % items.length];
+      resultTitle.textContent = '마우스 시드로 당첨!';
+      resultItem.textContent = winner;
+      emptyMsg.textContent = '다시 움직여서 새로운 결과를 얻어보세요.';
+      mouseStatus.textContent = `움직임 ${entropy.moves.length}회 · 소요 ${entropy.duration.toFixed(0)}ms · 시드 ${seed}`;
+      mouseBtn.disabled = false;
+      drawBtn.disabled = items.length === 0;
+    }
+
+    formEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      addItem(inputEl.value);
+      inputEl.value = '';
+      inputEl.focus();
+    });
+
+    drawBtn.addEventListener('click', draw);
+    seedBtn.addEventListener('click', drawWithCustomSeed);
+    mouseBtn.addEventListener('click', drawWithMouseSeed);
+
+    render();
+  </script>
+</body>
+</html>
